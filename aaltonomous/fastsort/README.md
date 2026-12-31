@@ -1,6 +1,6 @@
 # FastSort: a dual-arm, instruction-aware sorter for Väiski
 
-FastSort is our entry to the Aaltonomous Humanoid challenge. It is a classical, fully autonomous policy:
+FastSort is my solo entry to the Aaltonomous Humanoid challenge. It is a classical, fully autonomous policy:
 - **perception:** head RGB-D plus the wrist cameras
 - **planning:** inverse kinematics with a full-arm collision model
 - **instructions:** a robust parser for free-form text
@@ -18,17 +18,17 @@ no GPU. Real-robot data was used only to tune and check the perception.
 | **Shape-aware grasping.** The shape (cube, cylinder or triangular prism) comes from the 3D top face. A prism lying on its side has a ridge on top, which shows up as a thin strip of top-face points, so it is still recognised as a prism and pinched across its two parallel end faces. Cubes are pinched across parallel faces, triangles parallel to a side, and a retry starts from the next grasp axis. Each object's shape is a confidence-weighted vote across looks. | Fewer slips; shape-based instructions work. |
 | **Self-calibration from the bins.** At the first look, the bin walls (fixed and known) are fitted in the depth image, and the camera's xy error is corrected. | Object position error fell from 12.5 to 7.2 mm mean (13.9 to 5.3 median) under camera jitter. |
 | **Colours tuned on real footage.** Colour is decided per blob, not per pixel, against reference hues from the sim and from the real head camera. Objects touching a bin are split from it. The robot's own arm and hands are excluded. | On the 49 Drop 2 frames, every purple, orange and yellow object is labelled correctly, and false purple detections fell from 12 to about 2 per frame. |
-| **Grip check after every lift.** Fingers that closed completely (no object in the way) plus no object blob moving with the wrist camera means the hand is empty; so does the head camera still seeing the object on the table where we grasped. The arm then aborts at once and the object is retried. On labelled sim picks, finger error separated every hold from every miss. **Wrist-camera colour check:** the wrist camera checks the hand really holds the object, aborting and retrying at once if not, and double-checks the colour, putting the object back and re-sorting it if the head camera got it wrong. The checks are mount-agnostic: they rely on the held object moving with the camera. | The sim mounts the wrist cameras on the forearm, the real robot in the palm (Drop 2), so anything tuned to one view fails on the other. |
+| **Grip check after every lift.** Fingers that closed completely (no object in the way) plus no object blob moving with the wrist camera means the hand is empty; so does the head camera still seeing the object on the table where it was grasped. The arm then aborts at once and the object is retried. On labelled sim picks, finger error separated every hold from every miss. **Wrist-camera colour check:** the wrist camera checks the hand really holds the object, aborting and retrying at once if not, and double-checks the colour, putting the object back and re-sorting it if the head camera got it wrong. The checks are mount-agnostic: they rely on the held object moving with the camera. | The sim mounts the wrist cameras on the forearm, the real robot in the palm (Drop 2), so anything tuned to one view fails on the other. |
 | **Scheduling that can't snowball.** An arm never waits more than 2 s at a chain point (over a bin, in the other arm's way) or reserves a move more than 6 s ahead. In one episode, reservations 28–38 s ahead had blocked both arms for 40 s. | Steady throughput when both arms compete for the middle. |
-| **Honest timing.** `AALTO_RT_EMULATE=1` charges all planning and vision wall time to the sim clock. Without it, a sim running at 0.15× real time hides about 85% of the thinking time that the real robot will pay for. | Our scores reflect real-time conditions. |
+| **Honest timing.** `AALTO_RT_EMULATE=1` charges all planning and vision wall time to the sim clock. Without it, a sim running at 0.15× real time hides about 85% of the thinking time that the real robot will pay for. | The scores reflect real-time conditions. |
 
 ## Matching the real setup
 
 - **Real colours.** Sim objects are recoloured to the real orange, purple and yellow, and the bins to the real red-orange. Isaac treats colours as linear RGB, so values are corrected to give the hues measured on the real head camera (orange H ≈ 13, bins H ≈ 4).
-- **Organiser update (14 Nov).** sort_fixed now uses yellow → left, purple → center, orange → right. This is the parser's fallback when the instruction is empty, and our sim tasks score it that way.
-- **Prisms on their side.** `AALTO_LYING_P` (in our sim test tooling) lays random prisms down, to test detection and grasping.
+- **Organiser update (14 Nov).** sort_fixed now uses yellow → left, purple → center, orange → right. This is the parser's fallback when the instruction is empty, and the sim tasks score it that way.
+- **Prisms on their side.** `AALTO_LYING_P` (in the sim test tooling) lays random prisms down, to test detection and grasping.
 
-## Results (sim, our L40S box)
+## Results (sim, on an L40S GPU instance)
 
 | Test | Result |
 |---|---|
@@ -45,7 +45,7 @@ no GPU. Real-robot data was used only to tune and check the perception.
 - **The lid stretch goal is out of reach with the published layout.** With legs and waist locked, the left hand cannot get over any hole: it falls short by 2.6 cm (triangle), 6.5 cm (cylinder) and 9.3 cm (square). This holds even with the hand at any angle (checked with the URDF kinematics). The right arm is 13–22 cm short.
 - **Cross-body carries never work.** A left arm carrying to the right bin, or the reverse, failed in all 26 tries across 7 evaluation runs. FastSort hands such objects over instead: one arm puts the object down within the other arm's reach.
 - **The sim and real wrist cameras are mounted differently** (forearm vs palm), as noted above.
-- **The sim runs at 0.15× real time on a 2 GHz EPYC.** Physics is CPU-bound and the GPU sits idle, which is why we built the real-time emulation.
+- **The sim runs at 0.15× real time on a 2 GHz EPYC.** Physics is CPU-bound and the GPU sits idle, which is why I built the real-time emulation.
 
 ## Files
 
